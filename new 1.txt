@@ -1,0 +1,105 @@
+import streamlit as st
+import matplotlib.pyplot as plt
+
+# Variáveis para a primeira placa (Energia e Carga)
+potencia = 100.0
+carga_bateria = 75.0
+dispositivos_conectados = 3
+
+# Variáveis para a segunda placa (Função Térmica)
+temperatura_atual = 22.0
+temperatura_desejada = 25.0
+status_fogareiro = "Desligado"
+temperatura_minima = 18
+temperatura_maxima = 30
+
+# Funções de Controle da Primeira Placa (Energia)
+def atualizar_potencia(nova_potencia):
+    global potencia
+    potencia = nova_potencia
+
+def atualizar_carga_bateria(nova_carga):
+    global carga_bateria
+    carga_bateria = nova_carga
+
+# Funções de Controle da Segunda Placa (Térmica)
+def aumentar_temperatura():
+    global temperatura_atual
+    if temperatura_atual < temperatura_maxima:
+        temperatura_atual += 1
+
+def diminuir_temperatura():
+    global temperatura_atual
+    if temperatura_atual > temperatura_minima:
+        temperatura_atual -= 1
+
+def controlar_fogareiro(acao):
+    global status_fogareiro
+    if acao == "ligar":
+        status_fogareiro = "Ligado"
+    elif acao == "desligar":
+        status_fogareiro = "Desligado"
+
+# Função para criar gráficos
+def criar_grafico_energia():
+    fig, ax = plt.subplots()
+    ax.bar(["Energia Gerada (W)", "Carga da Bateria (%)"], [potencia, carga_bateria], color=['blue', 'green'])
+    ax.set_title("Placa Solar 1 - Energia e Carga")
+    ax.set_ylabel("Valor")
+    st.pyplot(fig)
+
+def criar_grafico_temperatura():
+    fig, ax = plt.subplots()
+    ax.bar(["Temperatura Atual (°C)", "Temperatura Desejada (°C)"], [temperatura_atual, temperatura_desejada], color=['red', 'orange'])
+    ax.set_title("Placa Solar 2 - Controle Térmico")
+    ax.set_ylabel("Temperatura (°C)")
+    st.pyplot(fig)
+
+# Interface do Streamlit
+st.title("Monitoramento de Placas Solares")
+
+# Seção da Placa Solar 1 - Monitoramento de Energia
+st.header("Placa Solar 1 - Monitoramento de Energia")
+potencia = st.slider("Potência Gerada (W)", 0, 500, 100)
+carga_bateria = st.slider("Carga da Bateria (%)", 0, 100, 75)
+dispositivos_conectados = st.number_input("Dispositivos Conectados", min_value=0, max_value=10, value=3)
+
+# Mostrar os valores da primeira placa
+st.write(f"Potência Gerada: {potencia} W")
+st.write(f"Carga da Bateria: {carga_bateria} %")
+st.write(f"Dispositivos Conectados: {dispositivos_conectados}")
+
+# Função para atualizar os gráficos
+if st.button("Gerar Gráfico de Energia"):
+    criar_grafico_energia()
+
+# Seção da Placa Solar 2 - Controle Térmico
+st.header("Placa Solar 2 - Controle Térmico")
+temperatura_atual = st.slider("Temperatura Atual (°C)", 18, 40, 22)
+temperatura_desejada = st.slider("Temperatura Desejada (°C)", 18, 40, 25)
+
+# Controles de temperatura
+if st.button("Aumentar Temperatura"):
+    aumentar_temperatura()
+    st.write(f"Temperatura aumentada para {temperatura_atual} °C")
+
+if st.button("Diminuir Temperatura"):
+    diminuir_temperatura()
+    st.write(f"Temperatura diminuída para {temperatura_atual} °C")
+
+# Controle de fogareiro
+status_fogareiro = st.selectbox("Estado do Fogareiro", ["Ligado", "Desligado"])
+if status_fogareiro == "Ligado":
+    controlar_fogareiro("ligar")
+else:
+    controlar_fogareiro("desligar")
+
+# Mostrar informações de status
+st.write(f"Temperatura Atual: {temperatura_atual} °C")
+st.write(f"Temperatura Desejada: {temperatura_desejada} °C")
+st.write(f"Modo Atual: {status_fogareiro}")
+
+# Gerar gráfico de temperatura
+if st.button("Gerar Gráfico de Temperatura"):
+    criar_grafico_temperatura()
+
